@@ -69,6 +69,8 @@ const settleInitialAnalysis = async () => {
 
 describe("Fest-Twin E2E User Scenarios and Bug Exploration Suite", () => {
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-07-01T09:00:00+09:00"));
     getTourismContextMock.mockReset();
     getTourApiAreaCodesMock.mockReset();
     getFestivalCandidatesMock.mockReset();
@@ -94,6 +96,7 @@ describe("Fest-Twin E2E User Scenarios and Bug Exploration Suite", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     cleanup();
   });
 

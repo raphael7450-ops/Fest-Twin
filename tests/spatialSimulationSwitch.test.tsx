@@ -69,6 +69,8 @@ const settleInitialAnalysis = async () => {
 
 describe("Spatial Congestion and Density Simulation Switch Tests", () => {
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-07-01T09:00:00+09:00"));
     getTourismContextMock.mockReset();
     getTourApiAreaCodesMock.mockReset();
     getFestivalCandidatesMock.mockReset();
@@ -105,6 +107,7 @@ describe("Spatial Congestion and Density Simulation Switch Tests", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     cleanup();
   });
 
@@ -156,6 +159,7 @@ describe("Spatial Congestion and Density Simulation Switch Tests", () => {
 
     const selectCandidateBtn = screen.getByRole("button", { name: "이 축제 선택" });
     fireEvent.click(selectCandidateBtn);
+    openDashboardSection("예측");
 
     openDashboardSection("요약");
     const heading = screen.getByRole("heading", { name: "공간 혼잡도 및 밀도 시뮬레이션" });

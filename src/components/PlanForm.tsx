@@ -13,6 +13,7 @@ interface PlanFormProps {
   selectedCandidateTitle?: string;
   onOpenCandidates: () => void;
   onOpenOverview?: () => void;
+  needsArea?: boolean;
   dwellProfile: DwellProfile;
 }
 
@@ -26,6 +27,7 @@ export function PlanForm({
   selectedCandidateTitle,
   onOpenCandidates,
   onOpenOverview,
+  needsArea,
   dwellProfile,
 }: PlanFormProps) {
   const regionOptions = areaCodes.some((area) => area.name === plan.region)
@@ -135,14 +137,14 @@ export function PlanForm({
 
         {selectedCandidateTitle && (
           <div className="candidate-confirmation-card">
-            <strong>행사장 면적을 확인한 뒤 요약으로 이동하세요.</strong>
+            <strong role="status">{needsArea ? "요약을 보려면 행사장 면적을 입력하세요." : "행사장 면적을 확인한 뒤 요약으로 이동하세요."}</strong>
             <span>
               {plan.venueAreaSquareMeters
                 ? `${plan.venueAreaSquareMeters.toLocaleString("ko-KR")}m² 기준으로 분석합니다.`
                 : "면적이 없으면 행사 운영 면적을 입력해야 혼잡도와 안전 지표가 안정적으로 계산됩니다."}
             </span>
             {onOpenOverview && (
-              <button className="secondary-button" type="button" onClick={onOpenOverview}>
+              <button className="secondary-button" type="button" disabled={needsArea} onClick={onOpenOverview}>
                 요약으로 이동
               </button>
             )}

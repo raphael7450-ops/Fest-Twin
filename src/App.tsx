@@ -110,6 +110,9 @@ export function App() {
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [presetBasis, setPresetBasis] = useState<SelectedFestivalBasis | null>(null);
   const [selectedCandidate, setSelectedCandidate] = useState<FestivalCandidate | null>(null);
+  const [planningCandidate, setPlanningCandidate] = useState<FestivalCandidate | null>(null);
+  const needsArea = planningCandidate !== null && planningCandidate === selectedCandidate &&
+    !(Number.isFinite(plan.venueAreaSquareMeters) && (plan.venueAreaSquareMeters ?? 0) >= 1);
   const [applyingCandidate, setApplyingCandidate] = useState<{
     id: string;
     title: string;
@@ -332,6 +335,7 @@ export function App() {
   );
 
   const applySelectedCandidate = (candidate: FestivalCandidate) => {
+    setPlanningCandidate(candidate);
     setSelectedCandidate(candidate);
     setPresetBasis(null);
     setPlan((currentPlan) => {
@@ -469,6 +473,7 @@ export function App() {
                   <button
                     aria-label={`대시보드 섹션: ${item.label}`}
                     aria-pressed={activeDashboardSection === item.section}
+                    disabled={needsArea && item.section === "overview"}
                     className={`dashboard-rail__button${activeDashboardSection === item.section ? " dashboard-rail__button--active" : ""}`}
                     key={item.label}
                     onClick={() => setActiveDashboardSection(item.section as DashboardSection)}
@@ -535,6 +540,7 @@ export function App() {
             {railItems.map((item) => (
               <button
                 className={`dashboard-section-tab${activeDashboardSection === item.section ? " dashboard-section-tab--active" : ""}`}
+                disabled={needsArea && item.section === "overview"}
                 key={item.label}
                 onClick={() => setActiveDashboardSection(item.section as DashboardSection)}
                 type="button"
@@ -609,6 +615,7 @@ export function App() {
                       selectedCandidateTitle={selectedCandidate?.title ?? presetBasis?.title}
                       onOpenCandidates={() => setIsCandidatePanelOpen(true)}
                       onOpenOverview={() => setActiveDashboardSection("overview")}
+                      needsArea={needsArea}
                       dwellProfile={committed.forecast.dwellProfile ?? selectDwellProfile(plan, planningDemandBackdata)}
                     />
                   </aside>
