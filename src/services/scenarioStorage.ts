@@ -36,7 +36,7 @@ function normalizeVenueCoordinates(value: unknown): FestivalPlan["venueCoordinat
     !Number.isFinite(longitude) ||
     longitude < -180 ||
     longitude > 180 ||
-    (source !== "tourapi" && source !== "verified" && source !== "user-input")
+    (source !== "tourapi" && source !== "vworld" && source !== "verified" && source !== "user-input")
   ) {
     return undefined;
   }

@@ -1127,8 +1127,8 @@ git archive -o tmp\fest-twin-demo.tar HEAD
 Then upload the archive and run the remote redeploy script with PuTTY tools. The remote script must preserve server-only runtime secrets by passing the env file into `docker run`.
 
 ```powershell
-& 'C:\Program Files (x86)\PuTTY\pscp.exe' -pw 'ckddnjsl' -batch tmp\fest-twin-demo.tar cwuser@100.104.94.112:/home/cwuser/fest-twin-demo.tar
-& 'C:\Program Files (x86)\PuTTY\plink.exe' -pw 'ckddnjsl' -batch cwuser@100.104.94.112 'bash /home/cwuser/redeploy-fest-twin-map-final.sh'
+& 'C:\Program Files (x86)\PuTTY\pscp.exe' -batch tmp\fest-twin-demo.tar cwuser@100.104.94.112:/home/cwuser/fest-twin-demo.tar
+& 'C:\Program Files (x86)\PuTTY\plink.exe' -batch cwuser@100.104.94.112 'bash /home/cwuser/redeploy-fest-twin-map-final.sh'
 ```
 
 Expected: container `fest-twin-demo` restarts, `curl http://127.0.0.1:18080/` returns 200, and `curl http://127.0.0.1:18080/api/tour/area-code?numOfRows=3\&pageNo=1` returns a TourAPI `resultCode` of `0000` instead of `TOUR_API_KEY_MISSING`.

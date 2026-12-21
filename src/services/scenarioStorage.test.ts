@@ -89,6 +89,8 @@ describe("scenarioStorage", () => {
   });
 
   it("keeps only finite venue coordinates within geographic bounds", () => {
+    const vworld = { latitude: 37.5284, longitude: 126.9348, source: "vworld" as const };
+    expect(normalizeFestivalPlan({ ...sampleFestivalPlan, venueCoordinates: vworld }).venueCoordinates).toEqual(vworld);
     const validPlan = normalizeFestivalPlan({
       ...sampleFestivalPlan,
       venueCoordinates: { latitude: 37.5284, longitude: 126.9348, source: "tourapi" },

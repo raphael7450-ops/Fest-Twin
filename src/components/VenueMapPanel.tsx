@@ -307,6 +307,7 @@ export function VenueMapPanel({ plan, onPlanChange }: VenueMapPanelProps) {
               <button
                 type="button"
                 onClick={startDrawing}
+                disabled={!coordinates}
                 className="btn btn-secondary"
                 style={{ fontSize: "0.85rem", padding: "6px 12px", background: "#3b82f6", color: "#ffffff", border: "none", borderRadius: "6px", cursor: "pointer" }}
               >

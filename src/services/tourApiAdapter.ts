@@ -1118,8 +1118,24 @@ function hasValidKoreanCoordinates(item: TourApiItem) {
   );
 }
 
+async function lookupLandmark(address: string, region: string, options: TourApiOptions) {
+  // For multi-site events only the first named landmark represents the venue.
+  const name = address.match(/(?:^|[\s(,])([가-힣0-9A-Za-z]+(?:광장|공원|해수욕장|경기장|컨벤션센터))(?=$|[\s),·/])/)?.[1];
+  if (!name || !region) return null;
+  const district = address.match(/(?:^|\s)([가-힣]+[구군])(?=\s|$)/)?.[1];
+  const items = await fetchTourApiItems("keyword", {
+    numOfRows: 30, pageNo: 1, arrange: "A", keyword: name, contentTypeId: 12,
+  }, options.fetchImpl ?? fetch, options.signal);
+  if (items.length >= 30) return null;
+  const matches = items.filter(item =>
+    item.contentid && String(item.contenttypeid) === "12" && hasValidKoreanCoordinates(item) &&
+    item.title?.replace(/\s/g, "") === name && item.addr1 && regionMatches(region, item.addr1) &&
+    (!district || item.addr1.split(/\s+/).includes(district)));
+  return matches.length === 1 ? matches[0] : null;
+}
+
 export async function resolveFestivalCoordinatesByKeyword(
-  festival: { title: string; region: string },
+  festival: { title: string; region: string; address?: string },
   options: TourApiOptions = {},
 ): Promise<FestivalCoordinateMatch | null> {
   const fetchImpl = options.fetchImpl ?? fetch;
@@ -1137,11 +1153,11 @@ export async function resolveFestivalCoordinatesByKeyword(
     options.signal,
   );
 
-  const matched = items
+  const festivalMatch = items
     .filter(hasValidKoreanCoordinates)
     .filter((item) => {
       const itemTitle = normalizeFestivalLookupTitle(item.title ?? "");
-      return (
+      return itemTitle && requestedTitle && (
         itemTitle === requestedTitle ||
         itemTitle.includes(requestedTitle) ||
         requestedTitle.includes(itemTitle)
@@ -1149,6 +1165,7 @@ export async function resolveFestivalCoordinatesByKeyword(
     })
     .find((item) => regionMatches(festival.region, item.addr1 ?? ""));
 
+  const matched = festivalMatch ?? await lookupLandmark(festival.address ?? "", festival.region, options);
   if (!matched?.contentid || !matched.title || !matched.addr1) return null;
 
   return {

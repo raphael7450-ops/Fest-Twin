@@ -25,6 +25,19 @@ function jsonResponse(payload: unknown) {
 }
 
 describe("TourAPI festival coordinate resolver", () => {
+  it("uses only a unique exact tourist landmark in the stated district", async () => {
+    const festival = { title: "2026 서울윈터페스타", region: "서울", address: "서울 종로구 일대(광화문광장, 청계천 등)" };
+    const place = { contentid: "775394", contenttypeid: "12", title: "광화문광장", addr1: "서울특별시 종로구 세종대로 172", mapx: "126.97695", mapy: "37.57265" };
+    const lookup = (items: unknown[]) => resolveFestivalCoordinatesByKeyword(festival, {
+      fetchImpl: async input => {
+        const params = new URL(String(input), "https://localhost").searchParams;
+        return jsonResponse(tourApiPayload(params.get("contentTypeId") === "12" && params.get("keyword") === place.title ? items : []));
+      },
+    });
+    expect(await lookup([place])).toMatchObject({ mapX: place.mapx, mapY: place.mapy });
+    expect(await lookup([{ ...place, title: "광화문광장점" }, { ...place, addr1: "서울특별시 중구" }])).toBeNull();
+    expect(await lookup([place, { ...place, mapx: "127.0" }])).toBeNull();
+  });
   it("prefers an exact normalized festival title in the requested region", async () => {
     let requestedUrl = "";
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {

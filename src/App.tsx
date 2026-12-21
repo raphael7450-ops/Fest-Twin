@@ -369,6 +369,7 @@ export function App() {
       .then(async () => {
         const tourApiMatch = await resolveFestivalCoordinatesByKeyword({
           title: candidate.title,
+          address: candidate.address,
           region: plan.region,
         }).catch(() => null);
         if (tourApiMatch) return { ...tourApiMatch, coordinateSource: "tourapi" as const };
