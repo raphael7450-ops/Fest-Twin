@@ -8,11 +8,17 @@ const widths = (process.env.TEST_WIDTHS || "320,390,768").split(",").map(Number)
 try {
   for (const width of widths) {
     const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
+    const pending = new Set();
     if (process.env.FEST_TWIN_API_URL) {
-      await page.route("**/api/**", async (route) => {
+      const proxy = async (route) => {
         const requestUrl = new URL(route.request().url());
         const response = await route.fetch({ url: new URL(requestUrl.pathname + requestUrl.search, process.env.FEST_TWIN_API_URL).href });
         await route.fulfill({ response });
+      };
+      await page.route("**/api/**", (route) => {
+        const task = proxy(route).finally(() => pending.delete(task));
+        pending.add(task);
+        return task;
       });
     }
     await page.goto(url);
@@ -20,7 +26,7 @@ try {
     await page.getByRole("button", { name: "TourAPI 후보 보기", exact: true }).click();
     await page.getByRole("button", { name: "이 축제 선택", exact: true }).first().click({ timeout: 60000 });
     await page.getByRole("dialog").waitFor({ state: "hidden", timeout: 60000 });
-    await page.locator(".analysis-status-banner--ready").waitFor({ timeout: 60000 });
+    await page.locator(".planning-analysis-summary").waitFor({ timeout: 60000 });
     await page.locator(".planning-analysis-summary > summary").click();
     const card = page.locator(".selected-festival-card");
     await card.scrollIntoViewIfNeeded();
@@ -40,7 +46,8 @@ try {
     if (process.env.SCREENSHOT_DIR) {
       await card.screenshot({ path: `${process.env.SCREENSHOT_DIR}/festival-card-${width}.png` });
     }
-    await page.getByRole("button", { name: "전국 축제 검색 및 변경" }).click();
+    await page.getByRole("button", { name: "TourAPI 후보 보기" }).click();
+    await page.getByRole("button", { name: "전국 축제 검색" }).click();
     const dialog = page.getByRole("dialog", { name: "전체 축제 실시간 검색" });
     const first = dialog.locator("article").first();
     await first.waitFor({ timeout: 60000 });
@@ -69,8 +76,14 @@ try {
     await lastAction.click({ trial: true });
     await first.getByTestId("apply-preset-btn").click();
     await dialog.waitFor({ state: "hidden", timeout: 60000 });
-    await page.locator(".analysis-status-banner--ready").waitFor({ timeout: 60000 });
-    await page.locator(".dashboard-section-tab").filter({ hasText: "요약" }).click();
+    const start = page.getByRole("button", { name: "분석 시작", exact: true });
+    if (await start.isDisabled()) {
+      await page.getByRole("spinbutton", { name: /행사장 면적/ }).fill("2500");
+    }
+    await start.click();
+    await page.locator(".operational-score-header").waitFor({ timeout: 60000 });
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    await page.locator(".festival-info summary").click();
     const secondTitle = await page.locator(".selected-festival-card h3").boundingBox();
     assert.ok(secondTitle && secondTitle.width >= 180, `Second festival title compressed at ${width}px`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
@@ -78,6 +91,7 @@ try {
       await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/festival-selected-${width}.png`, fullPage: true });
     }
     console.log(`PASS ${width}px: candidate selection, detail card, search layout, last result reachable, second selection`);
+    while (pending.size) await Promise.all(pending);
     await page.close();
   }
 } finally {

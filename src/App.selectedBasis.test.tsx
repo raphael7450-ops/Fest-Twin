@@ -272,7 +272,7 @@ describe("App selected festival basis", () => {
     );
   });
 
-  it("keeps dashboard title, dates, metrics, and basis on the committed festival during refresh", async () => {
+  it("hides previous results until the selected festival and dates are committed", async () => {
     vi.useFakeTimers();
     let resolveNextTourism!: (value: typeof sampleTourismContext) => void;
     getTourismContextMock
@@ -307,15 +307,8 @@ describe("App selected festival basis", () => {
     expect(view.container.querySelector(".analysis-refresh-status")).toHaveTextContent(
       "Gangnam Media Winter Festa",
     );
-    expect(view.container.querySelector(".ops-context-card")).toHaveTextContent(
-      "2026 서울 윈터페스타 & 빛초롱축제",
-    );
-    expect(view.container.querySelector(".ops-context-card")).toHaveTextContent(
-      "2026-12-18 ~ 2026-12-31",
-    );
-    expect(view.container.querySelector(".ops-context-card")).not.toHaveTextContent(
-      "Gangnam Media Winter Festa",
-    );
+    expect(view.container.querySelector(".ops-context-card")).not.toBeInTheDocument();
+    expect(view.container.querySelector(".b2g-print-report-wrapper")).not.toBeInTheDocument();
 
     await act(async () => {
       resolveNextTourism(structuredClone(sampleTourismContext));

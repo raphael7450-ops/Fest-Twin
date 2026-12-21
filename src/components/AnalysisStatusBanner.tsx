@@ -69,13 +69,11 @@ export function AnalysisStatusBanner({
         초기 분석 데이터를 불러오는 중입니다.
       </p>
     );
-  } else if (phase === "refreshing" && snapshot) {
-    const displayTitle = snapshot.selectedFestivalBasis?.title ?? snapshot.plan.name;
+  } else if (phase === "refreshing") {
     message = (
       <p>
         <span className="analysis-status-banner__spinner" aria-hidden="true" />
-        현재 결과는 {displayTitle}의 이전 분석입니다. {pendingFestivalTitle ?? "새 축제"} 분석을
-        새로고침하고 있습니다.
+        {pendingFestivalTitle ?? "새 축제"} 분석 중입니다.
       </p>
     );
   } else if (phase === "ready" && snapshot) {

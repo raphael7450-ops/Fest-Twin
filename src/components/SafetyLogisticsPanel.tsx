@@ -26,7 +26,7 @@ export function SafetyLogisticsPanel({
     <section className="panel safety-logistics-panel">
       <div className="panel-heading">
         <h2>안전 및 물류 수용성</h2>
-        <span>{hour === undefined ? "피크 기준" : `${hour}:00 피크 기준`}</span>
+        <span>{hour === undefined ? "피크 기준" : `진단 시간 ${hour}:00`}</span>
       </div>
 
       <div className="safety-grid">

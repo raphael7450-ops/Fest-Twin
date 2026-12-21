@@ -122,7 +122,9 @@ describe("Spatial Congestion and Density Simulation Switch Tests", () => {
     expect(within(heatmapSection).getByText("35,000m²")).toBeInTheDocument();
 
     // Open Search Modal and select Busan Fireworks (100,000 m2)
-    const searchButton = screen.getByRole("button", { name: "전국 축제 검색 및 변경" });
+    fireEvent.click(screen.getByRole("button", { name: "축제 변경" }));
+    fireEvent.click(screen.getByRole("button", { name: "TourAPI 후보 보기" }));
+    const searchButton = screen.getByRole("button", { name: "전국 축제 검색" });
     fireEvent.click(searchButton);
 
     const searchInput = screen.getByRole("searchbox", { name: "축제 검색어 입력" });
@@ -130,16 +132,18 @@ describe("Spatial Congestion and Density Simulation Switch Tests", () => {
 
     const selectBusanButton = screen.getByRole("button", { name: "이 축제로 기획 적용" });
     fireEvent.click(selectBusanButton);
+    fireEvent.click(screen.getByRole("button", { name: "분석 시작" }));
+    const busan = (await screen.findByRole("heading", { name: "공간 혼잡도 및 밀도 시뮬레이션" })).closest("section")!;
 
     await waitFor(() => {
       expect(screen.queryByRole("dialog", { name: "전체 축제 실시간 검색" })).not.toBeInTheDocument();
       // Heatmap area should now be 100,000m2
-      expect(within(heatmapSection).getByText("100,000m²")).toBeInTheDocument();
-      expect(within(heatmapSection).queryByText("35,000m²")).not.toBeInTheDocument();
+      expect(within(busan).getByText("100,000m²")).toBeInTheDocument();
+      expect(within(busan).queryByText("35,000m²")).not.toBeInTheDocument();
     });
 
     // Check bottleneck labels update from Gwanghwamun to Gwangalli
-    const bottleneckText = within(heatmapSection).queryAllByText(/광안/);
+    const bottleneckText = within(busan).queryAllByText(/광안/);
     expect(bottleneckText.length).toBeGreaterThan(0);
     expect(screen.getByText("부산광역시 / 부산문화관광축제조직위원회")).toBeInTheDocument();
     expect(screen.getByText(/14:00 ~ 21:30/)).toBeInTheDocument();
@@ -160,9 +164,7 @@ describe("Spatial Congestion and Density Simulation Switch Tests", () => {
     const selectCandidateBtn = screen.getByRole("button", { name: "이 축제 선택" });
     fireEvent.click(selectCandidateBtn);
     openDashboardSection("예측");
-
-    openDashboardSection("요약");
-    const heading = screen.getByRole("heading", { name: "공간 혼잡도 및 밀도 시뮬레이션" });
+    const heading = await screen.findByRole("heading", { name: "공간 혼잡도 및 밀도 시뮬레이션" });
     const heatmapSection = heading.closest("section")!;
     await waitFor(() => {
       // Gwanghwamun facilities should no longer be present
@@ -205,7 +207,9 @@ describe("Spatial Congestion and Density Simulation Switch Tests", () => {
     const heatmapSection = heading.closest("section")!;
     expect(within(heatmapSection).getByText("35,000m²")).toBeInTheDocument();
 
-    const searchButton = screen.getByRole("button", { name: "전국 축제 검색 및 변경" });
+    openDashboardSection("기획");
+    fireEvent.click(screen.getByRole("button", { name: "TourAPI 후보 보기" }));
+    const searchButton = screen.getByRole("button", { name: "전국 축제 검색" });
     fireEvent.click(searchButton);
 
     await waitFor(() => {
@@ -215,12 +219,17 @@ describe("Spatial Congestion and Density Simulation Switch Tests", () => {
     const mosiCard = screen.getByText("서울연등축제").closest("article")!;
     const selectMosiBtn = within(mosiCard).getByRole("button", { name: "이 축제로 기획 적용" });
     fireEvent.click(selectMosiBtn);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByRole("button", { name: "분석 시작" })).toBeDisabled();
+    openDashboardSection("예측");
+    const updated = (await screen.findByRole("heading", { name: "공간 혼잡도 및 밀도 시뮬레이션" })).closest("section")!;
 
     await waitFor(() => {
       expect(screen.queryByRole("dialog", { name: "전체 축제 실시간 검색" })).not.toBeInTheDocument();
       // A visitor count is not measured venue geometry.
-      expect(within(heatmapSection).queryByText("50,000m²")).not.toBeInTheDocument();
-      expect(within(heatmapSection).queryByText("35,000m²")).not.toBeInTheDocument();
+      expect(within(updated).queryByText("50,000m²")).not.toBeInTheDocument();
+      expect(within(updated).queryByText("35,000m²")).not.toBeInTheDocument();
+      openDashboardSection("근거");
       expect(screen.getAllByText("문화체육관광부_지역축제 정보").length).toBeGreaterThan(0);
     });
   });

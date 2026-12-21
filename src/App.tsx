@@ -111,17 +111,22 @@ export function App() {
   const [presetBasis, setPresetBasis] = useState<SelectedFestivalBasis | null>(null);
   const [selectedCandidate, setSelectedCandidate] = useState<FestivalCandidate | null>(null);
   const [planningCandidate, setPlanningCandidate] = useState<FestivalCandidate | null>(null);
-  const needsArea = planningCandidate !== null && planningCandidate === selectedCandidate &&
+  const needsArea = !!planningCandidate && planningCandidate === selectedCandidate &&
     !(Number.isFinite(plan.venueAreaSquareMeters) && (plan.venueAreaSquareMeters ?? 0) >= 1);
   const [applyingCandidate, setApplyingCandidate] = useState<{
     id: string;
     title: string;
   } | null>(null);
+  const coordinateRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => coordinateRequest.current?.abort(), []);
 
   const handleSelectPreset = (preset: FestivalPreset) => {
+    const candidate = candidateFromSelectedBasis(preset.basis);
+    setPlanningCandidate(candidate);
+    setActiveDashboardSection("planning");
     setPlan(preset.plan);
     setPresetBasis(preset.basis);
-    setSelectedCandidate(candidateFromSelectedBasis(preset.basis));
+    setSelectedCandidate(candidate);
     if (
       preset.plan.operatingHours &&
       preset.plan.operatingHours.length > 0 &&
@@ -335,6 +340,7 @@ export function App() {
   );
 
   const applySelectedCandidate = (candidate: FestivalCandidate) => {
+    setActiveDashboardSection("planning");
     setPlanningCandidate(candidate);
     setSelectedCandidate(candidate);
     setPresetBasis(null);
@@ -357,6 +363,9 @@ export function App() {
   };
 
   const handleSelectCandidate = (candidate: FestivalCandidate) => {
+    coordinateRequest.current?.abort();
+    const controller = new AbortController();
+    coordinateRequest.current = controller;
     setApplyingCandidate({ id: candidate.id, title: candidate.title });
 
     if (candidate.mapX && candidate.mapY) {
@@ -371,17 +380,19 @@ export function App() {
           title: candidate.title,
           address: candidate.address,
           region: plan.region,
-        }).catch(() => null);
+        }, { signal: controller.signal }).catch(() => null);
+        if (controller.signal.aborted) return null;
         if (tourApiMatch) return { ...tourApiMatch, coordinateSource: "tourapi" as const };
 
         const vworldMatch = await resolveVenueCoordinatesByVWorld({
           title: candidate.title,
           address: candidate.address,
           region: plan.region,
-        }).catch(() => null);
+        }, { signal: controller.signal }).catch(() => null);
         return vworldMatch ? { ...vworldMatch, coordinateSource: "vworld" as const } : null;
       })
       .then((match) => {
+        if (controller.signal.aborted) return;
         applySelectedCandidate(
           match
             ? {
@@ -398,15 +409,33 @@ export function App() {
         );
       })
       .catch(() => {
-        applySelectedCandidate(candidate);
+        if (!controller.signal.aborted) applySelectedCandidate(candidate);
       })
       .finally(() => {
-        setApplyingCandidate(null);
+        if (!controller.signal.aborted) setApplyingCandidate(null);
       });
   };
 
   const [activeDashboardSection, setActiveDashboardSection] =
     useState<DashboardSection>("planning");
+  const planning = activeDashboardSection === "planning";
+  const invalidDates = analysisInput !== draftAnalysisInput;
+  // Hour-only changes reuse the mounted chart while the hook updates the time slice.
+  const samePlan = committedMatchesDraft || (committed && committed.selectedHour !== selectedHour &&
+    committed.analysisKey === createAnalysisKey({ ...analysisInput, selectedHour: committed.selectedHour }));
+  const ready = !invalidDates && !applyingCandidate && analysis.phase === "ready" && !!samePlan;
+  const contentRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    document.documentElement.scrollTop = 0;
+    contentRef.current?.focus({ preventScroll: true });
+  }, [activeDashboardSection]);
+
+  useEffect(() => {
+    if (!planningCandidate || planningCandidate !== selectedCandidate) return;
+    const area = contentRef.current?.querySelector<HTMLInputElement>(".venue-area-reference input");
+    area?.focus({ preventScroll: true });
+    area?.scrollIntoView?.({ block: "center" });
+  }, [planningCandidate, selectedCandidate]);
   const railItems = [
     { label: "요약", section: "overview", icon: Home },
     { label: "기획", section: "planning", icon: BriefcaseBusiness },
@@ -457,7 +486,12 @@ export function App() {
       evidenceSet={metricEvidence} selectedFestivalBasis={analysisSelectedFestivalBasis}
       successPotential={committed.metrics.summary.successPotential} />
     <SelectedFestivalCard selectedFestivalBasis={analysisSelectedFestivalBasis}
-      onClearSelection={() => setSelectedCandidate(null)} />
+      onClearSelection={() => {
+        setPlan(sampleFestivalPlan);
+        setSelectedCandidate(null);
+        setPresetBasis(null);
+        setActiveDashboardSection("planning");
+      }} />
     <SummaryKpiCards metrics={committed.metrics.summary} onOpenEvidence={setSelectedEvidenceId} />
   </>;
 
@@ -487,25 +521,23 @@ export function App() {
               })}
             </nav>
           </aside>
-          <div className="dashboard-content">
-            <GovernmentHeader onOpenFestivalSearch={() => setIsSearchModalOpen(true)} />
-          <AnalysisStatusBanner
-            phase={analysis.phase}
-            snapshot={committed}
-            pendingFestivalTitle={analysis.pendingFestivalTitle}
+          <div className="dashboard-content" ref={contentRef} tabIndex={-1} data-section={activeDashboardSection}>
+            <GovernmentHeader
+              canPrint={ready && !planning && !needsArea}
+              onOpenFestivalSearch={planning ? undefined : () => setActiveDashboardSection("planning")}
+            />
+          {invalidDates ? <p className="date-alert" role="alert">시작일과 종료일을 확인하세요.</p> :
+          (!ready || activeDashboardSection === "evidence") && <AnalysisStatusBanner
+            phase={!ready && analysis.phase === "ready" ? "refreshing" : analysis.phase}
+            snapshot={ready ? committed : undefined}
+            pendingFestivalTitle={selectedFestivalBasis?.title ?? plan.name}
             activityMessage={
               applyingCandidate
                 ? `선택한 축제 데이터를 반영 중입니다. (${applyingCandidate.title})`
                 : undefined
             }
             errorMessages={analysis.errorMessages}
-          />
-          {!analysisSelectedFestivalBasis ? (
-            <section className="festival-start-guide" role="status">
-              <strong>먼저 지역과 기간을 선택해 축제를 불러오세요.</strong>
-            </section>
-          ) : null}
-          {activeDashboardSection !== "planning" ? analysisSummary : null}
+          />}
           {restoredNotice && (
             <div
               style={{
@@ -541,6 +573,7 @@ export function App() {
             {railItems.map((item) => (
               <button
                 className={`dashboard-section-tab${activeDashboardSection === item.section ? " dashboard-section-tab--active" : ""}`}
+                aria-pressed={activeDashboardSection === item.section}
                 disabled={needsArea && item.section === "overview"}
                 key={item.label}
                 onClick={() => setActiveDashboardSection(item.section as DashboardSection)}
@@ -551,11 +584,30 @@ export function App() {
             ))}
           </div>
 
-          <div className="dashboard-section-stack">
+          {planning ? (
+            <ol className="planning-steps" aria-label="기획 진행 단계">
+              {["축제 선택", "행사장 확인", "분석 시작"].map((label, index) => (
+                <li key={label} aria-current={index === (!selectedFestivalBasis ? 0 : needsArea ? 1 : 2) ? "step" : undefined}>
+                  <span>{index + 1}</span>{label}
+                </li>
+              ))}
+            </ol>
+          ) : ready && activeDashboardSection !== "overview" && (
+            <div className="analysis-context">
+              <strong>{analysisSelectedFestivalBasis?.title ?? analysisPlan.name}</strong>
+              <span>{analysisPlan.region} · {analysisPlan.startDate} ~ {analysisPlan.endDate}</span>
+            </div>
+          )}
+          {(planning || ready) && <div className="dashboard-section-stack">
             {activeDashboardSection === "overview" && (
               <section className="dashboard-section-panel dashboard-section-panel--overview active">
-                <VenueObservations infrastructure={committed.datasets.infrastructure?.value} spending={committed.datasets.spending.value} />
-                <ForecastValidationPanel state={archiveState} plan={committed.plan} />
+                <OperationalScoreHeader plan={analysisPlan} forecast={forecast} report={report}
+                  evidenceSet={metricEvidence} selectedFestivalBasis={analysisSelectedFestivalBasis}
+                  successPotential={committed.metrics.summary.successPotential} />
+                {analysisSelectedFestivalBasis && <details className="festival-info">
+                  <summary>축제 상세 정보</summary>
+                  <SelectedFestivalCard selectedFestivalBasis={analysisSelectedFestivalBasis} />
+                </details>}
                 <div className="workspace-grid workspace-grid--dashboard">
                   <div className="main-column">
                     <ForecastChart
@@ -571,20 +623,15 @@ export function App() {
                       onSelectHour={setSelectedHour}
                       onOpenEvidence={setSelectedEvidenceId}
                     />
-                    <VenueMapPanel
-                      key={`overview-map-${analysisPlan.name}-${analysisPlan.venueCoordinates?.latitude}-${analysisPlan.venueCoordinates?.longitude}`}
-                      plan={analysisPlan}
-                      onPlanChange={setPlan}
-                    />
                   </div>
                   <aside className="right-column">
-                    <SafetyLogisticsPanel
-                      metrics={safetyDecisionProfiles.summary}
-                      logistics={logisticsMetrics}
-                      hour={simulation.hour}
-                      onOpenEvidence={setSelectedEvidenceId}
-                    />
                     <RiskPanel report={report} />
+                    <section className="panel overview-actions">
+                      <h2>권장 대응</h2>
+                      {report.recommendations.map(item => (
+                        <div key={item.id}><strong>{item.title}</strong><p>{item.detail}</p></div>
+                      ))}
+                    </section>
                   </aside>
                 </div>
               </section>
@@ -615,9 +662,10 @@ export function App() {
                       candidateCount={candidates.length}
                       selectedCandidateTitle={selectedCandidate?.title ?? presetBasis?.title}
                       onOpenCandidates={() => setIsCandidatePanelOpen(true)}
+                      invalidDates={invalidDates}
                       onOpenOverview={() => setActiveDashboardSection("overview")}
                       needsArea={needsArea}
-                      dwellProfile={committed.forecast.dwellProfile ?? selectDwellProfile(plan, planningDemandBackdata)}
+                      dwellProfile={(ready && committed.forecast.dwellProfile) || selectDwellProfile(plan, planningDemandBackdata)}
                     />
                   </aside>
                   <section className="main-column">
@@ -695,6 +743,12 @@ export function App() {
 
             {activeDashboardSection === "evidence" && (
               <section className="dashboard-section-panel active">
+                <SummaryKpiCards metrics={committed.metrics.summary} onOpenEvidence={setSelectedEvidenceId} />
+                <VenueObservations infrastructure={committed.datasets.infrastructure?.value} spending={committed.datasets.spending.value} />
+                <details className="festival-info">
+                  <summary>방문객 예측 검증 및 보관 내역</summary>
+                  <ForecastValidationPanel state={archiveState} plan={committed.plan} />
+                </details>
                 <DataBasisPanel
                   infrastructure={committed.datasets.infrastructure?.value}
                   tourism={tourism}
@@ -717,8 +771,8 @@ export function App() {
               </section>
             )}
 
-          </div>
-          {activeDashboardSection === "planning" ? (
+          </div>}
+          {planning && ready ? (
             <details className="planning-analysis-summary">
               <summary>현재 기획안 분석 요약</summary>
               {analysisSummary}
@@ -734,24 +788,32 @@ export function App() {
         onRetry={() => setCandidateRetry((value) => value + 1)}
         selectedCandidateId={selectedCandidate?.id}
         applyingCandidateId={applyingCandidate?.id}
-        onClose={() => setIsCandidatePanelOpen(false)}
+        onClose={() => {
+          coordinateRequest.current?.abort();
+          setApplyingCandidate(null);
+          setIsCandidatePanelOpen(false);
+        }}
+        onNationwide={() => {
+          setIsCandidatePanelOpen(false);
+          setIsSearchModalOpen(true);
+        }}
         onSelectCandidate={handleSelectCandidate}
       />
       <FestivalSearchModal
         isOpen={isSearchModalOpen}
-        plan={analysisPlan}
+        plan={plan}
         onClose={() => setIsSearchModalOpen(false)}
         onSelectPreset={handleSelectPreset}
       />
       <MetricEvidenceDrawer
         evidence={selectedEvidenceId ? metricEvidence[selectedEvidenceId] : undefined}
-        isOpen={selectedEvidenceId !== null}
+        isOpen={ready && selectedEvidenceId !== null}
         onClose={() => setSelectedEvidenceId(null)}
       />
     </main>
-    <B2gPrintReport
+    {ready && !needsArea && <B2gPrintReport
       snapshot={committed}
-    />
+    />}
   </>
   );
 }

@@ -21,7 +21,7 @@ describe("AnalysisStatusBanner", () => {
     );
   });
 
-  it("keeps the old snapshot identity visible while a new festival refreshes", () => {
+  it("announces the pending festival instead of displaying the previous name", () => {
     const snapshot = createTestAnalysisSnapshot();
     render(
       <AnalysisStatusBanner
@@ -33,7 +33,7 @@ describe("AnalysisStatusBanner", () => {
     );
 
     const status = screen.getByRole("status");
-    expect(status).toHaveTextContent(snapshot.selectedFestivalBasis!.title);
+    expect(status).not.toHaveTextContent(snapshot.selectedFestivalBasis!.title);
     expect(status).not.toHaveTextContent(snapshot.plan.name);
     expect(status).toHaveTextContent("새 축제");
     expect(status).toHaveTextContent(snapshot.analysisId);

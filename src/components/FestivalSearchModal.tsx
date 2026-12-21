@@ -225,7 +225,7 @@ export function FestivalSearchModal({
 
     try {
       const tourApiMatch = await resolveFestivalCoordinatesByKeyword(
-        { title: preset.name, region: preset.region },
+        { title: preset.name, region: preset.region, address: preset.plan.venueAddress },
         { signal: controller.signal },
       ).catch(() => null);
       const match =
@@ -297,7 +297,7 @@ export function FestivalSearchModal({
       >
         <div className="candidate-drawer-heading">
           <div>
-            <p className="eyebrow">ALL FESTIVAL DATABASE (5,700+)</p>
+            <p className="eyebrow">전국 축제 데이터베이스</p>
             <h2 style={{ fontSize: "1.25rem", margin: 0 }}>전체 축제 실시간 검색</h2>
           </div>
           <button className="text-button" type="button" onClick={closeModal}>

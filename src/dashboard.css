@@ -1,0 +1,225 @@
+@media screen {
+  body, #root { overflow-x: clip; }
+  .dashboard-canvas {
+    overflow: clip;
+    --action: #126e71;
+    --soft-action: #e8f5f2;
+  }
+  .dashboard-content {
+    grid-template-columns: minmax(0, 1fr);
+    outline: none;
+    overflow-anchor: none;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .dashboard-rail {
+    background: #eef7f6;
+  }
+  .dashboard-rail__nav {
+    top: 20px;
+    padding: 20px 0;
+    gap: 6px;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+  .dashboard-rail__button {
+    flex-direction: column;
+    gap: 5px;
+    height: 60px;
+    width: 62px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: #375960;
+  }
+  .dashboard-rail__button span {
+    position: static;
+    padding: 0;
+    font-size: 13px;
+    background: none;
+    color: inherit;
+    box-shadow: none;
+    border: 0;
+    opacity: 1;
+    transform: none;
+  }
+  .dashboard-rail__button:hover, .dashboard-section-tab:hover {
+    color: #075457;
+    background: #d6ebe9;
+  }
+  .dashboard-rail__button--active, .dashboard-section-tab[aria-pressed=true] {
+    background: var(--action);
+    color: white;
+    box-shadow: none;
+  }
+  .dashboard-canvas button:disabled {
+    opacity: .52;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .government-header__meta .text-button, .venue-map-shell .btn-secondary:only-child,
+  .dashboard-content .primary-button, .analysis-submit .secondary-button {
+    background: var(--action) !important;
+    color: white;
+    box-shadow: none !important;
+  }
+  .government-header .b2g-pdf-button {
+    background: white;
+    border: 1px solid #bbcdce;
+    color: #224e58;
+    box-shadow: none;
+  }
+  .analysis-context, .planning-steps {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 0;
+    padding: 10px 14px;
+    background: white;
+    border-bottom: 1px solid #dce6eb;
+    font-size: 14px;
+    color: #46626b;
+  }
+  .analysis-context strong { color: #102f42; font-size: 17px; }
+  .planning-steps li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 600;
+  }
+  .planning-steps li span {
+    display: grid;
+    place-items: center;
+    height: 24px;
+    width: 24px;
+    border-radius: 50%;
+    background: #edf1f4;
+  }
+  .planning-steps [aria-current] { color: var(--action); font-weight: 800; }
+  .planning-steps [aria-current] span { background: var(--action); color: white; }
+  .planning-form { container: plan / inline-size; }
+  .planning-form .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 8px;
+  }
+  .planning-form .form-grid > * { grid-column: 1 / -1; min-width: 0; }
+  @container plan (min-width: 278px) {
+    .planning-form .form-grid label:has(input[type=date]) { grid-column: auto; }
+    .planning-form input[type=date] { font-size: 13px; padding-inline: 5px; }
+  }
+  .planning-note, .candidate-confirmation-card, .venue-area-reference p {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #486070;
+    margin: 0;
+  }
+  .date-alert { margin: 0; color: #af322d; }
+  .planning-form .venue-area-reference:focus-within {
+    outline: 2px solid var(--action);
+    outline-offset: 4px;
+  }
+  .planning-options, .festival-info {
+    margin-top: 14px;
+    border-top: 1px solid #dfe8eb;
+  }
+  .planning-options summary, .festival-info summary {
+    padding: 14px 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--action);
+    cursor: pointer;
+  }
+  .analysis-submit { padding-top: 10px; }
+  .analysis-submit button { width: 100%; min-height: 46px; }
+  .candidate-toolbar .nationwide-search { justify-self: start; color: #126e71; }
+  .dashboard-section-stack .panel { border-color: #dce6eb; box-shadow: none; }
+  .dashboard-section-stack :is(.panel-heading, .panel-heading-actions, .day-type-tab-group, .card-header-actions) {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .dashboard-section-stack :is(.main-column, .right-column, .left-column, .panel, .panel-heading > *) {
+    min-width: 0;
+  }
+  .operational-score-header { margin-bottom: 16px; }
+  .ops-score-card, .ops-context-card { box-shadow: none; min-height: 0; }
+  .ops-score-card--hero { border-color: #acd7d0; background: var(--soft-action); }
+  .overview-actions > div { border-top: 1px solid #e2e8ed; padding-top: 12px; }
+  .overview-actions p { font-size: 14px; line-height: 1.55; color: #486070; }
+  .dashboard-content[data-section=evidence] .dashboard-section-panel.active {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .dashboard-content[data-section=forecast] .workspace-grid { grid-template-columns: minmax(0, 1fr); }
+  .safety-logistics-panel .safety-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .safety-logistics-panel .safety-icon { display: grid; place-items: center; }
+  .dashboard-rail__button--active:hover, .dashboard-section-tab[aria-pressed=true]:hover {
+    background: #115f62;
+    color: white;
+  }
+  .dashboard-content[data-section=forecast] .scenario-panel {
+    background: var(--soft-action);
+    color: #155653;
+    box-shadow: none;
+  }
+  .scenario-panel label { color: inherit; }
+  .dashboard-content:not([data-section=report]) .day-type-tab.active { background: var(--action); }
+}
+
+@media screen and (min-width: 1121px) {
+  .dashboard-content .workspace-grid--2col {
+    grid-template-columns: minmax(350px, 32%) minmax(0, 1fr);
+  }
+  .dashboard-content[data-section=forecast] .main-column,
+  .dashboard-section-panel--overview .workspace-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .dashboard-content[data-section=forecast] :is(.scenario-panel, .capacity-panel) { grid-column: 1 / -1; }
+  .dashboard-section-panel--overview :is(.main-column, .right-column) { display: contents; }
+}
+
+@media screen and (max-width: 880px) {
+  .dashboard-section-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 8;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
+    border-radius: 8px;
+    background: #eef7f6;
+  }
+  .dashboard-section-tab { font-size: 13px; padding: 4px 0; min-height: 44px; border-radius: 6px; }
+  .dashboard-content .operational-score-header { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .dashboard-content .ops-score-card { padding: 12px; gap: 6px; }
+  .dashboard-content .ops-score-card strong { font-size: 22px; }
+  .ops-context-card { grid-row: 1; }
+  .ops-context-card dl { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .dashboard-content .analysis-status-banner { margin: 0; }
+  .dashboard-content .day-type-tab { flex: 1 1 70px; font-size: 13px; padding: 8px 4px; }
+}
+
+@media screen and (max-width: 600px) {
+  .safety-logistics-panel .safety-grid { grid-template-columns: minmax(0, 1fr); }
+  .government-header .government-header__meta > span,
+  .government-header__content p, .government-header__meta:empty { display: none; }
+  .government-header .government-header__meta:not(:has(button)) { display: none; }
+  .government-header .government-header__content h1 { font-size: 18px; }
+  .dashboard-content .government-header { gap: 8px; padding: 10px; }
+  .planning-steps { gap: 4px; justify-content: space-between; padding: 8px 4px; font-size: 12px; }
+  .planning-steps li { gap: 3px; }
+  .planning-steps li span { width: 19px; height: 19px; }
+  .planning-form .analysis-submit {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+    background: white;
+    border-top: 1px solid #dce6eb;
+  }
+  .dashboard-content :is(input, select, button) { scroll-margin-block: 76px; }
+}

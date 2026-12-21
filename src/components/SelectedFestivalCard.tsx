@@ -33,9 +33,10 @@ export function SelectedFestivalCard({
       <div className="selected-festival-card__heading">
         <div className="selected-festival-card__title">
           <span className="badge badge-success" style={{ fontSize: "0.78rem" }}>
-            {selectedFestivalBasis.sourceName}
+            {selectedFestivalBasis.sourceName === "TourAPI selected festival candidate"
+              ? "축제 후보 선택" : selectedFestivalBasis.sourceName}
           </span>
-          <h3 style={{ margin: 0, fontSize: "1.15rem", color: "#38bdf8" }}>
+          <h3 style={{ margin: 0, fontSize: "1.15rem", color: "#155653" }}>
             [선택 축제] {selectedFestivalBasis.title}
           </h3>
         </div>

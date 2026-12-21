@@ -1,8 +1,9 @@
 interface GovernmentHeaderProps {
   onOpenFestivalSearch?: () => void;
+  canPrint?: boolean;
 }
 
-export function GovernmentHeader({ onOpenFestivalSearch }: GovernmentHeaderProps) {
+export function GovernmentHeader({ onOpenFestivalSearch, canPrint }: GovernmentHeaderProps) {
   return (
     <header className="government-header">
       <div className="government-header__brand">
@@ -34,20 +35,19 @@ export function GovernmentHeader({ onOpenFestivalSearch }: GovernmentHeaderProps
               cursor: "pointer",
               boxShadow: "0 2px 6px rgba(37, 99, 235, 0.3)",
             }}
-            aria-label="전국 축제 검색 및 변경"
           >
-            축제 검색/변경
+            축제 변경
           </button>
         )}
 
-        <button
+        {canPrint && <button
           className="print-button b2g-pdf-button"
           type="button"
           onClick={() => window.print()}
           aria-label="PDF 보고서 출력 및 다운로드"
         >
           PDF 보고서 출력
-        </button>
+        </button>}
       </div>
     </header>
   );

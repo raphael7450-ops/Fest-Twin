@@ -9,6 +9,7 @@ interface FestivalCandidatePanelProps {
   isLoading: boolean;
   errorMessage?: string;
   onRetry?: () => void;
+  onNationwide?: () => void;
   selectedCandidateId?: string;
   applyingCandidateId?: string | null;
   onClose: () => void;
@@ -36,6 +37,7 @@ export function FestivalCandidatePanel({
   isLoading,
   errorMessage,
   onRetry,
+  onNationwide,
   selectedCandidateId,
   applyingCandidateId,
   onClose,
@@ -97,6 +99,8 @@ export function FestivalCandidatePanel({
           </button>
         </div>
         <div className="candidate-toolbar">
+          {onNationwide && <button type="button" className="text-button nationwide-search"
+            onClick={onNationwide} disabled={!!applyingCandidateId}>전국 축제 검색</button>}
           <input ref={searchRef} type="search" aria-label="축제명 또는 장소 검색"
             placeholder="축제명 또는 장소 검색" value={query} onChange={(event) => setQuery(event.target.value)} />
           <div className="candidate-filters" role="group" aria-label="일정 확인 상태">

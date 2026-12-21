@@ -14,6 +14,7 @@ interface PlanFormProps {
   onOpenCandidates: () => void;
   onOpenOverview?: () => void;
   needsArea?: boolean;
+  invalidDates?: boolean;
   dwellProfile: DwellProfile;
 }
 
@@ -28,6 +29,7 @@ export function PlanForm({
   onOpenCandidates,
   onOpenOverview,
   needsArea,
+  invalidDates,
   dwellProfile,
 }: PlanFormProps) {
   const regionOptions = areaCodes.some((area) => area.name === plan.region)
@@ -46,7 +48,7 @@ export function PlanForm({
     plan.restroomFixtureCount !== undefined;
 
   return (
-    <section className="panel">
+    <section className="panel planning-form">
       <div className="panel-heading">
         <h2>축제 기획안 입력</h2>
         <span>지역 우선 조회</span>
@@ -104,11 +106,11 @@ export function PlanForm({
         <div className="candidate-lookup-card">
           <span>{isAreaLoading ? "지역 코드 조회 중" : candidateStatus}</span>
           <strong>{selectedCandidateTitle ?? "선택된 후보 없음"}</strong>
-          <button className="secondary-button" type="button" onClick={onOpenCandidates}>
+          <button className="secondary-button" type="button" onClick={onOpenCandidates} disabled={invalidDates}>
             TourAPI 후보 보기
           </button>
         </div>
-        <p>축제 변경 후 수용 정원과 예산을 확인하세요. 수용 정원은 기존 입력 가정이며, 누적 방문객 수로 자동 산정하지 않습니다.</p>
+        {selectedCandidateTitle && <p className="planning-note">수용 정원과 예산은 기존 입력값입니다. 선택한 축제의 운영 계획과 일치하는지 확인하세요.</p>}
 
         <label>
           신규/선택 축제명
@@ -137,17 +139,12 @@ export function PlanForm({
 
         {selectedCandidateTitle && (
           <div className="candidate-confirmation-card">
-            <strong role="status">{needsArea ? "요약을 보려면 행사장 면적을 입력하세요." : "행사장 면적을 확인한 뒤 요약으로 이동하세요."}</strong>
+            <strong role="status">{needsArea ? "행사장 면적을 입력하세요." : "행사장 면적을 확인하세요."}</strong>
             <span>
               {plan.venueAreaSquareMeters
                 ? `${plan.venueAreaSquareMeters.toLocaleString("ko-KR")}m² 기준으로 분석합니다.`
                 : "면적이 없으면 행사 운영 면적을 입력해야 혼잡도와 안전 지표가 안정적으로 계산됩니다."}
             </span>
-            {onOpenOverview && (
-              <button className="secondary-button" type="button" disabled={needsArea} onClick={onOpenOverview}>
-                요약으로 이동
-              </button>
-            )}
           </div>
         )}
 
@@ -182,9 +179,8 @@ export function PlanForm({
         </label>
       </div>
 
-      <div className="panel-heading" style={{ marginTop: "16px" }}>
-        <h3>체류·시설 가정</h3>
-      </div>
+      <details className="planning-options">
+        <summary>체류·시설 가정</summary>
       <div className="form-grid">
         <div style={{ gridColumn: "1 / -1", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
           <span>체류 프로필:</span>
@@ -269,6 +265,14 @@ export function PlanForm({
           />
         </label>
       </div>
+      </details>
+      {onOpenOverview && (
+        <div className="analysis-submit">
+          <button className="secondary-button" type="button" disabled={needsArea || invalidDates} onClick={onOpenOverview}>
+            분석 시작
+          </button>
+        </div>
+      )}
     </section>
   );
 }

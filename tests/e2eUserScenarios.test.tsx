@@ -104,7 +104,8 @@ describe("Fest-Twin E2E User Scenarios and Bug Exploration Suite", () => {
     render(<App />);
     await settleInitialAnalysis();
 
-    const searchButton = screen.getByRole("button", { name: "전국 축제 검색 및 변경" });
+    fireEvent.click(screen.getByRole("button", { name: "TourAPI 후보 보기" }));
+    const searchButton = screen.getByRole("button", { name: "전국 축제 검색" });
     fireEvent.click(searchButton);
 
     const searchInput = screen.getByRole("searchbox", { name: "축제 검색어 입력" });

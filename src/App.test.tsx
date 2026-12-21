@@ -141,7 +141,9 @@ describe("App", () => {
     expect(screen.getByText("공공 검토 대시보드")).toBeInTheDocument();
     expect(screen.getByText("실데이터 우선")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "대시보드 섹션: 기획" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText("먼저 지역과 기간을 선택해 축제를 불러오세요.")).toBeInTheDocument();
+    expect(screen.getByLabelText("기획 진행 단계")).toHaveTextContent("축제 선택");
+    expect(screen.queryByText("분석 완료")).not.toBeInTheDocument();
+    expect(screen.queryByText("PDF 보고서 출력")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "대시보드 섹션: 기획" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "대시보드 섹션: 예측" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "대시보드 섹션: 현장" })).toBeInTheDocument();
@@ -153,12 +155,13 @@ describe("App", () => {
     expect(screen.getByText("주변 관광 연계 점수")).toBeInTheDocument();
     openDashboardSection("요약");
     expect(screen.getByRole("button", { name: "대시보드 섹션: 요약" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByLabelText("핵심 진단 지표")).toBeInTheDocument();
+    expect(screen.getByLabelText("B2G 운영 분석 요약")).toBeInTheDocument();
+    expect(screen.getAllByText("흥행 가능성 점수")).toHaveLength(1);
     expect(screen.queryByText("정부 지침 반영 현황")).not.toBeInTheDocument();
     expect(screen.queryByText("제출 데모 검증 현황")).not.toBeInTheDocument();
     expect(screen.getByText(/시간대별 수요/)).toBeInTheDocument();
-    expect(screen.getByText("실제 행사장 지도")).toBeInTheDocument();
-    expect(screen.getAllByText("서울특별시 종로구 세종대로 172 광화문광장 및 청계광장 일원").length).toBeGreaterThan(0);
+    expect(screen.getByText("권장 대응")).toBeInTheDocument();
+    openDashboardSection("현장");
     expect(screen.getByText("안전 및 물류 수용성")).toBeInTheDocument();
     expect(screen.getAllByText("안전관리 요원 추천 배치").length).toBeGreaterThan(0);
     expect(screen.getAllByText("의료/구급 인력 추천 배치").length).toBeGreaterThan(0);
@@ -189,6 +192,8 @@ describe("App", () => {
     expect(screen.getByText("주요 리스크")).toBeInTheDocument();
 
     openDashboardSection("근거");
+    expect(screen.getByLabelText("핵심 진단 지표")).toBeInTheDocument();
+    expect(screen.getByLabelText("예측 검증 현황")).toBeInTheDocument();
     expect(screen.getByText("데이터 신뢰도")).toBeInTheDocument();
     expect(await screen.findByText("샘플 데이터 대체 사용")).toBeInTheDocument();
 
@@ -226,12 +231,12 @@ describe("App", () => {
       const area = screen.getByRole("spinbutton", { name: /행사장 면적/ });
       fireEvent.change(area, { target: { value: "1000" } });
       fireEvent.change(area, { target: { value: "" } });
-      const overview = screen.getByRole("button", { name: "요약으로 이동" });
+      const overview = screen.getByRole("button", { name: "분석 시작" });
       expect(overview).toBeDisabled();
       expect(screen.getByRole("button", { name: "대시보드 섹션: 요약" })).toBeDisabled();
       expect(screen.getByRole("button", { name: "요약" })).toBeDisabled();
       fireEvent.change(area, { target: { value: "2500" } });
-      expect(screen.getByText("행사장 면적을 확인한 뒤 요약으로 이동하세요.")).toBeInTheDocument();
+      expect(screen.getByText("행사장 면적을 확인하세요.")).toBeInTheDocument();
       fireEvent.click(overview);
       expect(screen.getByRole("button", { name: "대시보드 섹션: 요약" })).toHaveAttribute("aria-pressed", "true");
     } finally {
@@ -322,6 +327,7 @@ describe("App", () => {
           address: "대전 동구 중앙시장 화월통 일원",
           region: "대전",
         }),
+        { signal: expect.any(AbortSignal) },
       );
       expect(screen.getByText(/좌표 기준: 127.43286719691503, 36.32957497803072/)).toBeInTheDocument();
     });
@@ -430,11 +436,9 @@ describe("App", () => {
       expect(getSpendingContextMock).not.toHaveBeenCalled();
       expect(getTrendContextMock).not.toHaveBeenCalled();
 
-      fireEvent.click(screen.getByRole("button", { name: "TourAPI 후보 보기" }));
-
-      expect(screen.getByRole("dialog", { name: "TourAPI 축제 후보" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "TourAPI 후보 보기" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "분석 시작" })).toBeDisabled();
       expect(screen.queryByText("후보 조회에 실패했습니다.")).not.toBeInTheDocument();
-      expect(screen.getByText("해당 조건의 후보가 없습니다.")).toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }
@@ -663,7 +667,7 @@ describe("App", () => {
     expect(getTourismContextMock.mock.calls[3][0].region).toBe("서울특별시");
   });
 
-  it("retains prior live TourAPI evidence while a changed region is loading", async () => {
+  it("hides prior live evidence and printing while a changed region is loading", async () => {
     let resolveChangedRegion: ((value: typeof sampleTourismContext) => void) | undefined;
     const liveTourismContext = {
       ...sampleTourismContext,
@@ -695,7 +699,8 @@ describe("App", () => {
     await act(async () => Promise.resolve());
 
     openDashboardSection("근거");
-    expect(screen.getAllByText("실제 TourAPI 조회 성공").length).toBeGreaterThan(0);
+    expect(screen.queryByText("실제 TourAPI 조회 성공")).not.toBeInTheDocument();
+    expect(screen.queryByText("PDF 보고서 출력")).not.toBeInTheDocument();
     expect(view.container.querySelector(".analysis-refresh-status")).toBeInTheDocument();
 
     await act(async () => {

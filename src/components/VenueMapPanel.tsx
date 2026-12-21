@@ -53,10 +53,10 @@ export function buildVenueOperationalNotes(plan: FestivalPlan): string[] {
 }
 
 function buildMarkerStyle(label: string): Style {
-  const arrowSvg = encodeURIComponent(`
+  const festivalPin = encodeURIComponent(`
     <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 42 42">
-      <path d="M21 39 8 14h8V4h10v10h8L21 39Z" fill="#ef4444" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M21 34 12 17h7V7h4v10h7L21 34Z" fill="#dc2626"/>
+      <path d="M21 40C17 34 5 26 5 17a16 16 0 1 1 32 0c0 9-12 17-16 23Z" fill="#db532d" stroke="white" stroke-width="2"/>
+      <path d="M21 12V6l7 2-7 2M11 19l10-7 10 7H11Zm3 2v5h4v-5m6 0v5h4v-5" fill="white" stroke="white" stroke-linejoin="round"/>
     </svg>
   `);
 
@@ -65,7 +65,7 @@ function buildMarkerStyle(label: string): Style {
       anchor: [0.5, 1],
       anchorXUnits: "fraction",
       anchorYUnits: "fraction",
-      src: `data:image/svg+xml;charset=UTF-8,${arrowSvg}`,
+      src: `data:image/svg+xml;charset=UTF-8,${festivalPin}`,
     }),
     text: new Text({
       text: label,
