@@ -143,14 +143,14 @@ export function SafetyGuardAllocationPanel({
           <tbody>
             {safety.zoneAllocations.map((zone) => (
               <tr key={zone.zoneName}>
-                <td><strong>{zone.zoneName}</strong></td>
-                <td><span className="badge-highlight">{zone.recommendedGuards}명</span></td>
-                <td>
+                <td data-label="배치 구역명"><strong>{zone.zoneName}</strong></td>
+                <td data-label="추천 인원"><span className="badge-highlight">{zone.recommendedGuards}명</span></td>
+                <td data-label="우선순위">
                   <span className={`risk-badge risk-badge-${zone.priority === "high" ? "high" : "low"}`}>
                     {zone.priority === "high" ? "상 (필수)" : zone.priority === "medium" ? "중 (권고)" : "낮음"}
                   </span>
                 </td>
-                <td>{zone.reason}</td>
+                <td data-label="배치 이유 및 위험 가이드">{zone.reason}</td>
               </tr>
             ))}
           </tbody>

@@ -21,6 +21,25 @@ const importantEvidenceIds: MetricEvidenceId[] = [
   "parking-occupancy",
 ];
 
+function ReportHeading({ id, number, title, detail, onEvidence }: {
+  id: string;
+  number: string;
+  title: string;
+  detail: string;
+  onEvidence?: () => void;
+}) {
+  return (
+    <div className="report-section-heading">
+      <span className="report-index" aria-hidden="true">{number}</span>
+      <div>
+        <h3 id={id}>{title}</h3>
+        <p>{detail}</p>
+      </div>
+      {onEvidence && <EvidenceButton onClick={onEvidence} />}
+    </div>
+  );
+}
+
 function formatKrw(value: number) {
   return `${value.toLocaleString("ko-KR")}원`;
 }
@@ -99,13 +118,8 @@ export function ReportView({
       </dl>
 
       <section className="report-section" aria-labelledby="report-forecast-heading">
-        <div className="report-section-heading">
-          <div className="report-section-title">
-            <span>수요 예측</span>
-            <h3 id="report-forecast-heading">예측 결과</h3>
-          </div>
-          <EvidenceButton onClick={() => onOpenEvidence("demand-index")} />
-        </div>
+        <ReportHeading id="report-forecast-heading" number="01" title="예측 결과"
+          detail="수요 예측" onEvidence={() => onOpenEvidence("demand-index")} />
         <p className="report-summary">{report.summary}</p>
         <p className="muted">{report.governmentReviewNote}</p>
         <div className="report-kpi-strip">
@@ -150,13 +164,8 @@ export function ReportView({
       </section>
 
       <section className="report-section" aria-labelledby="report-safety-heading">
-        <div className="report-section-heading">
-          <div className="report-section-title">
-            <span>현장 운영 (동시 체류 인원 기준)</span>
-            <h3 id="report-safety-heading">혼잡·안전 진단</h3>
-          </div>
-          <EvidenceButton onClick={() => onOpenEvidence("peak-density")} />
-        </div>
+        <ReportHeading id="report-safety-heading" number="02" title="혼잡·안전 진단"
+          detail="현장 운영 (동시 체류 인원 기준)" onEvidence={() => onOpenEvidence("peak-density")} />
         <div className="score-table">
           {report.scores.length > 0 ? (
             report.scores.map((score) => (
@@ -182,10 +191,8 @@ export function ReportView({
       </section>
 
       <section className="report-section" aria-labelledby="report-budget-heading">
-        <div className="report-section-heading">
-          <span>하루 추정 소비 / 총 사업 예산 (수익률 아님)</span>
-          <h3 id="report-budget-heading">예산·경제 효과</h3>
-        </div>
+        <ReportHeading id="report-budget-heading" number="03" title="예산·경제 효과"
+          detail="하루 추정 소비 / 총 사업 예산 (수익률 아님)" />
         <div className="report-budget-note">
           <span>총 투입 예산</span>
           <strong>{formatKrw(budgetKrw)}</strong>
@@ -203,10 +210,8 @@ export function ReportView({
       </section>
 
       <section className="report-section" aria-labelledby="report-data-heading">
-        <div className="report-section-heading">
-          <span>감사 대응 근거</span>
-          <h3 id="report-data-heading">사용 데이터와 한계</h3>
-        </div>
+        <ReportHeading id="report-data-heading" number="04" title="사용 데이터와 한계"
+          detail="감사 대응 근거" />
         <ReportEvidenceSummary evidenceSet={evidenceSet} onOpenEvidence={onOpenEvidence} />
         <ul className="report-list">
           {limitations.map((limitation) => (
@@ -216,10 +221,8 @@ export function ReportView({
       </section>
 
       <section className="report-section" aria-label="추가 심사 예측 모델">
-        <div className="report-section-title">
-          <span>사전 진단 추가 모델</span>
-          <h3>[모델 1 & 2] 수용성 및 안전배치 시뮬레이션</h3>
-        </div>
+        <ReportHeading id="report-model-heading" number="05" title="수용성 및 안전배치 시뮬레이션"
+          detail="사전 진단 추가 모델" />
         <InfrastructureCapacityPanel plan={plan} forecast={forecast} onOpenEvidence={onOpenEvidence} />
         <SafetyGuardAllocationPanel
           profiles={safetyDecisionProfiles}
@@ -287,10 +290,8 @@ export function ReportView({
       </section>
 
       <section className="report-section" aria-labelledby="report-recommendation-heading">
-        <div className="report-section-heading">
-          <span>기획 보완</span>
-          <h3 id="report-recommendation-heading">개선 권고</h3>
-        </div>
+        <ReportHeading id="report-recommendation-heading" number="06" title="개선 권고"
+          detail="기획 보완" />
         <div className="recommendation-grid">
           {report.recommendations.map((item) => (
             <article className="recommendation" key={item.id}>
