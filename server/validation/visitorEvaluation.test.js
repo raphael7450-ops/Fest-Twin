@@ -17,6 +17,17 @@ function fixture() {
 const evaluate = (input) => evaluateVisitors(input, { now });
 
 describe("visitor evaluation contracts", () => {
+  it("only compares v2 against v1 on matched pre-event holdouts", () => {
+    const input = fixture();
+    Object.assign(input.predictions[0], { mode: "pre_event", modelVersion: "phase1-v1",
+      generatedAt: "2025-07-25T00:00:00Z", recordedAt: "2025-07-25T01:00:00Z",
+      archiveReference: "pair", evaluationRole: "holdout" });
+    input.predictions.push({ ...input.predictions[0], id: "v2", modelVersion: "v2-preview.1", value: 110 });
+    expect(evaluate(input).modelComparison[0]).toMatchObject({ count: 1, candidateMae: 10, baselineMae: 20,
+      candidateWapePercent: 10, status: "INSUFFICIENT_EVIDENCE", automaticPromotion: false });
+    input.predictions[0].evaluationRole = "training";
+    expect(evaluate(input).modelComparison).toEqual([]);
+  });
   it("rejects a supposed pre-event record received after midnight in Korea", () => {
     const input = fixture();
     Object.assign(input.predictions[0], { mode: "pre_event", generatedAt: "2025-07-31T16:00:00Z", recordedAt: "2025-07-31T16:00:00Z", archiveReference: "fixture" });

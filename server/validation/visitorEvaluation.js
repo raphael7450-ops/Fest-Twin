@@ -123,7 +123,11 @@ export function evaluateVisitors(document, { now = new Date().toISOString() } = 
   });
   const referenced = new Set([...predictions.values()].map(row => row.actualId));
   return { schemaVersion: 1, evaluatedAt: now, status: accepted.length ? "COMPARISONS_AVAILABLE" : "INSUFFICIENT_EVIDENCE",
-    accepted, excluded, groups, benchmarks: compareVisitorBaselines(accepted), unmatchedActualIds: [...actuals.keys()].filter(id => !referenced.has(id)),
+    accepted, excluded, groups, benchmarks: compareVisitorBaselines(accepted),
+    modelComparison: compareVisitorBaselines(accepted.filter(row =>
+      ["phase1-v1", "v2-preview.1"].includes(row.modelVersion) && row.mode === "pre_event" &&
+      row.measure === "cumulative_entries" && row.scope === "event_total"), { baselineVersion: "phase1-v1" }),
+    unmatchedActualIds: [...actuals.keys()].filter(id => !referenced.has(id)),
     actualIssues: [...actuals.values()].map(actual => ({ actualId: actual.id, reasons: actualReasons(actual, nowMs) })).filter(row => row.reasons.length),
     limitations: ["Comparisons are not a reliability certification.", "Pre-event archive references require independent authenticity review.",
       "Only declared input provenance can be checked; undeclared leakage is not detectable.",
@@ -131,13 +135,13 @@ export function evaluateVisitors(document, { now = new Date().toISOString() } = 
 }
 
 /** Pair on identical outcome IDs; never compare averages of different cohorts. */
-export function compareVisitorBaselines(accepted, { minFestivals = 5 } = {}) {
+export function compareVisitorBaselines(accepted, { minFestivals = 5, baselineVersion = "prior-year-v1" } = {}) {
   if (!Number.isInteger(minFestivals) || minFestivals < 5) throw new Error("At least five independent festivals required for review");
   const holdout = accepted.filter(row => row.evaluationRole === "holdout");
-  const baseline = new Map(holdout.filter(row => row.modelVersion === "prior-year-v1")
+  const baseline = new Map(holdout.filter(row => row.modelVersion === baselineVersion)
     .map(row => [JSON.stringify([row.actualId, row.mode, row.year, row.measure, row.scope]), row]));
   const groups = new Map();
-  for (const row of holdout.filter(item => item.modelVersion !== "prior-year-v1")) {
+  for (const row of holdout.filter(item => item.modelVersion !== baselineVersion)) {
     const prior = baseline.get(JSON.stringify([row.actualId, row.mode, row.year, row.measure, row.scope]));
     if (!prior) continue;
     const key = JSON.stringify([row.mode, row.modelVersion, row.year, row.measure, row.scope]);

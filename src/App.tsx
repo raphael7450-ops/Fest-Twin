@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BarChart3, BriefcaseBusiness, Clock3, FileText, Home, UsersRound } from "lucide-react";
 import { AnalysisStatusBanner } from "./components/AnalysisStatusBanner";
+import { ModelComparison } from "./components/ModelComparison";
 import { B2gPrintReport } from "./components/B2gPrintReport";
 import { DataBasisPanel } from "./components/DataBasisPanel";
 import { FestivalCandidatePanel } from "./components/FestivalCandidatePanel";
@@ -743,6 +744,7 @@ export function App() {
 
             {activeDashboardSection === "evidence" && (
               <section className="dashboard-section-panel active">
+                <ModelComparison key={committed.analysisKey} snapshot={committed} />
                 <SummaryKpiCards metrics={committed.metrics.summary} onOpenEvidence={setSelectedEvidenceId} />
                 <VenueObservations infrastructure={committed.datasets.infrastructure?.value} spending={committed.datasets.spending.value} />
                 <details className="festival-info">

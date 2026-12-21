@@ -28,6 +28,12 @@ export function ForecastValidationPanel({ state, plan }: { state: ArchiveState; 
       </dl>
       {summary.archive.corrupt > 0 && <p role="alert">보관 기록 무결성 오류 {summary.archive.corrupt}건</p>}
       {!summary.evaluation.comparable && <p><strong>정확도 판정 보류</strong></p>}
+      {summary.evaluation.modelComparison?.length ? summary.evaluation.modelComparison.map(group => (
+        <p key={group.year}>{group.year}년 사전 예측 · 동일 실적 기준 독립 축제 {group.independentFestivals}개 ·
+          평균 절대 오차 v1 {group.baselineMae.toFixed(1)}명 / v2 {group.candidateMae.toFixed(1)}명 ·
+          {group.status === "INSUFFICIENT_EVIDENCE" ? "표본 부족" :
+            group.status === "REVIEW_REQUIRED" ? "추가 검토 필요" : "개선 미확인"}</p>
+      )) : <p>같은 행사 실적으로 비교할 수 있는 v1·v2 사전 예측 쌍이 없습니다.</p>}
       {summary.evaluation.groups.map((group, index) => <div key={index}><p>
         {group.year} · {group.mode === "replay" ? "과거 재현" : "사전 예측"} · {group.modelVersion} · {group.measure === "cumulative_entries" ? "누적 입장" : "고유 방문객"} · {group.scope === "event_total" ? "행사 전체" : "하루"} · {group.count}건:
         MAE {group.mae.toFixed(1)}명 · 편향 {group.bias.toFixed(1)}명 · WAPE {group.wapePercent === null ? "계산 불가" : `${group.wapePercent.toFixed(1)}%`}

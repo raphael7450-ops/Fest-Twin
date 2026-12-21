@@ -84,7 +84,7 @@ function positiveNumber(value: number, fallback: number) {
   return Number.isFinite(value) && value > 0 ? value : fallback;
 }
 
-function normalizedOperatingHours(hours: number[]) {
+export function normalizedOperatingHours(hours: number[]) {
   const normalized = Array.from(
     new Set(
       hours
@@ -163,7 +163,7 @@ function hasAny(text: string, keywords: string[]) {
   return keywords.some((keyword) => text.includes(normalizeText(keyword)));
 }
 
-function createFestivalTimePattern(plan: FestivalPlan, demandBackdata?: DemandBackdataContext) {
+export function createFestivalTimePattern(plan: FestivalPlan, demandBackdata?: DemandBackdataContext) {
   const bestBackdata = demandBackdata?.similarFestivalBaselines[0];
   const evidenceText = normalizeText(
     `${bestBackdata?.type ?? ""} ${bestBackdata?.periodLabel ?? ""} ${bestBackdata?.name ?? ""} ${plan.name} ${plan.keywords.join(" ")}`,
@@ -305,7 +305,7 @@ function createFestivalTimePattern(plan: FestivalPlan, demandBackdata?: DemandBa
   };
 }
 
-function allocateHourlyArrivals(
+export function allocateHourlyArrivals(
   operatingHours: number[],
   hourWeights: number[],
   expectedVisitors: number,
@@ -330,7 +330,7 @@ function allocateHourlyArrivals(
   return allocations.map(({ hour, visitors }) => ({ hour, visitors }));
 }
 
-function highestDrawProgramEndHour(plan: FestivalPlan) {
+export function highestDrawProgramEndHour(plan: FestivalPlan) {
   const anchorProgram = plan.programs.reduce<FestivalPlan["programs"][number] | undefined>(
     (highestDrawProgram, program) => {
       if (!highestDrawProgram) return program;

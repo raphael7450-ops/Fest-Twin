@@ -45,6 +45,16 @@ export function createRegionalFestivalRouter(options = {}) {
   const router = express.Router();
   const db = options.db ?? regionalFestivalDb;
 
+  router.get("/comparison-history", (request, response) => {
+    const { name, region, startDate } = request.query;
+    if (![name, region].every(value => typeof value === "string" && value.trim() && value.length <= 200) ||
+        typeof startDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(startDate) ||
+        !Number.isFinite(Date.parse(startDate)) || new Date(startDate).toISOString().slice(0, 10) !== startDate) {
+      return response.status(400).json({ error: "INVALID_COMPARISON_QUERY" });
+    }
+    response.json({ records: db.comparisonHistory({ name, region, startDate }) });
+  });
+
   router.get("/", (request, response) => {
     const query = request.query.q || request.query.query;
     const records = db.searchFestivals({

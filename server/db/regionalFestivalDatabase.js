@@ -223,6 +223,41 @@ export class RegionalFestivalDatabase {
     };
   }
 
+  // Planning figures only, never observations for accuracy evaluation.
+  comparisonHistory({ region, name, startDate }) {
+    const key = getCanonicalFestivalKey(name.replace(/\s*\(사전진단 시뮬레이션\)\s*$/, ""));
+    const targetYear = Number(startDate.slice(0, 4));
+    const targetMonth = Number(startDate.slice(5, 7));
+    const groups = new Map();
+    for (const raw of this.records) {
+      if (raw.year >= targetYear || !(raw.visitors > 0) ||
+          raw.sourceName !== "문화체육관광부_지역축제 정보" ||
+          canonicalRegion(region) !== canonicalRegion(raw.region) ||
+          !festivalCorrectionRegistry.isAvailable(raw)) continue;
+      const row = normalizeFestivalSchedule(raw);
+      if (!row.startDate || row.endDate >= startDate || Number(row.startDate.slice(0, 4)) !== row.year) continue;
+      const days = (Date.parse(row.endDate) - Date.parse(row.startDate)) / 86400000 + 1;
+      const title = getCanonicalFestivalKey(row.name);
+      if (!title || days > 90 || /취소|미개최/.test(row.name + row.sourcePeriodLabel)) continue;
+      const id = [title, row.localGovernment, row.year].join("|");
+      if (groups.has(id)) {
+        groups.set(id, null);
+        continue;
+      }
+      const gap = Math.abs(Number(row.startDate.slice(5, 7)) - targetMonth);
+      groups.set(id, {
+        id: row.id, name: row.name, year: row.year, type: row.type, days,
+        visitors: row.visitors, localGovernment: row.localGovernment,
+        sameName: title === key, monthGap: Math.min(gap, 12 - gap),
+      });
+    }
+    const rows = [...groups.values()].filter(Boolean);
+    const same = rows.filter(row => row.sameName);
+    const unique = new Set(same.map(row => row.localGovernment)).size === 1;
+    if (unique) return same.sort((a, b) => b.year - a.year);
+    return rows.filter(row => !row.sameName && row.monthGap <= 1);
+  }
+
   searchFestivals({ query, region, year, startDate, endDate, minEndDate, keywords = [], limit = 30, offset = 0 } = {}) {
     const pageOffset = Number.isFinite(Number(offset)) ? Math.max(0, Math.floor(Number(offset))) : 0;
     const canonRegion = canonicalRegion(region);
